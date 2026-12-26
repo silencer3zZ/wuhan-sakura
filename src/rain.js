@@ -62,6 +62,7 @@ export function petals(scene) {
     alpha = new T.InstancedBufferAttribute(new Float32Array(pool), 1)
   anim.setAttribute('opacityFactor', alpha)
   const m = flat('#fff', { vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
+  m.name = 'petals'
   m.onBeforeCompile = (s) => {
     s.vertexShader =
       'attribute float opacityFactor; varying float opa;\n' +

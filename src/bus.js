@@ -32,13 +32,13 @@ import {
 } from './kit.js'
 import { blossom, vines } from './art.js'
 import { plane, memo } from './kit.js'
-const paint = mat(C.bus, { metalness: 0.155, roughness: 0.28, emissive: '#501629' }),
+export const paint = mat(C.bus, { metalness: 0.155, roughness: 0.28, emissive: '#501629' }),
   rose = mat('#e08ca4', { metalness: 0.23, roughness: 0.35 }),
   rubber = mat('#191826'),
   silver = mat('#cac5c4', { metalness: 0.68, roughness: 0.27 }),
   leather = mat('#ad5e44')
 
-const lamp = mat('#ffbd74', { emissive: '#ffac5b', emissiveIntensity: 1.2 })
+export const lamp = mat('#ffbd74', { emissive: '#ffac5b', emissiveIntensity: 1.2 })
 function wheels(g, x, z) {
   const w = group(g, x, 0.564, z)
   pool(g, x, 0.014, z, 1.71, 1.01, '#0b0913', 1)
@@ -86,7 +86,11 @@ function glass(g, x, y, z, w, h) {
   )
   return plane(
     g,
-    memo('pane', () => flat('#fff', { map: grad, transparent: true, depthWrite: false, side: T.DoubleSide })),
+    memo('pane', () =>
+      Object.assign(flat('#fff', { map: grad, transparent: true, depthWrite: false, side: T.DoubleSide }), {
+        name: 'warmGlass',
+      }),
+    ),
     x,
     y,
     z,
@@ -143,6 +147,7 @@ function doors(s, x) {
 }
 function front(g, L, B) {
   const f = group(g, -L / 2, 0, 0)
+  f.name = 'headlights'
   f.rotation.y = -PI / 2
   box(f, rose, 0, 0.681, 0, B - 0.08, 0.586, 0.121, 0.06)
   box(f, silver, 0, 0.462, 0.084, B + 0.028, 0.133, 0.186, 0.065)
@@ -204,6 +209,7 @@ function front(g, L, B) {
 export function bus(scene, flowers) {
   const { length: L, width: B, x, z } = CONFIG.bus
   const g = group(scene, x, 0, z)
+  g.name = 'bus'
   pool(g, 0, 0.013, 0, L * 1.48, B * 1.8, '#0a0612', 0.96)
   box(g, rubber, 0, 0.47, 0, L - 0.57, 0.38, B - 0.426, 0.123)
   box(g, paint, 0, 0.872, 0, L, 0.894, B, 0.169)
@@ -257,7 +263,7 @@ export function bus(scene, flowers) {
     }
     for (let X of [-4.879, 4.873]) box(s, paint, X, 1.923, 1.159, 0.274, 1.421, 0.279, 0.088)
     for (let j of [0, 1]) box(s, gold, 0, 0.511 + j * 0.073, 1.308, L - 0.377, 0.022, 0.025)
-    decal(s, sign, 1.528 * k, 0.94, 1.347, 1.919, 0.516)
+    decal(s, sign, 1.528 * k, 0.94, 1.347, 1.919, 0.516).material.name = 'busSign'
     decal(s, vine, 0, 0.937, 1.32, L - 0.242, 0.708, 0.83)
     decal(
       s,

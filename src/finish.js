@@ -24,6 +24,7 @@ export function finishing(renderer, camera) {
     depthBuffer: { value: beauty.depthTexture },
     size: { value: new T.Vector2() },
     focus: { value: 0 },
+    night: { value: 1 },
   }
   const shader = new T.ShaderMaterial({
     depthTest: false,
@@ -36,7 +37,7 @@ export function finishing(renderer, camera) {
     fragmentShader: `
  uniform sampler2D colorBuffer,depthBuffer;
  uniform vec2 size;
- uniform float focus;
+ uniform float focus,night;
  varying vec2 coord;
  float depth(vec2 uv){return 38.4/(480.-texture2D(depthBuffer,uv).x*479.92);}
  float jitter(vec2 p){return fract(52.982*.999*fract(dot(p,vec2(.06711,.005838))));}
@@ -70,6 +71,8 @@ export function finishing(renderer, camera) {
  gl_FragColor=vec4(rgb,sample0.a);
  #include <colorspace_fragment>
  if(d>470.)gl_FragColor.rgb*=smoothstep(.0,.07,max(rgb.r,max(rgb.g,rgb.b)))*.79+.21;
+ // Suppress light fringes introduced by encoding premultiplied edges over the pale sky.
+ gl_FragColor.rgb=mix(min(gl_FragColor.rgb,vec3(sample0.a)),gl_FragColor.rgb,night);
  }
  `,
   })
@@ -79,7 +82,8 @@ export function finishing(renderer, camera) {
       renderer.getDrawingBufferSize(uniforms.size.value)
       beauty.setSize(uniforms.size.value.x, uniforms.size.value.y)
     },
-    render(scene, focus) {
+    render(scene, focus, night) {
+      uniforms.night.value = night
       uniforms.focus.value = focus
       renderer.setRenderTarget(beauty)
       renderer.render(scene, camera)

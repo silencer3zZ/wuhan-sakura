@@ -295,11 +295,12 @@ function tree(scene, x, z, id) {
     merge(g, branches, bark)
     delete g.userData.addVolume
   }
+  g.name = 'landscape'
   pool(g, 0, 0.012, 0, 3.57, 2.47, '#1a1017', 0.89)
   for (let k of [-1, 1]) {
     const a = k * 0.914
     cyl(g, '#565054', a, 0.044, 0.599, 0.139, 0.094)
-    cyl(g, flat('#fff8cc'), a, 0.097, 0.599, 0.107, 0.018)
+    cyl(g, flat('#fff8cc'), a, 0.097, 0.599, 0.107, 0.018).material.name = 'gardenLamp'
     light(g, a, 0.497, 0.676, CONFIG.lights.root, 6.86, k === 1 ? '#ffb991' : '#ffd3db')
     glow(g, a, 0.167, 0.599, 1.739, 1.339, '#ffad6a', 0.647)
     pool(g, a, 0.015, 0.599, 2.183, 1.862, '#ffae67', 0.6, true)
@@ -334,6 +335,20 @@ export function trees(scene) {
     return Math.exp(-a)
   }
   const m = flat('#fff', { vertexColors: true, side: T.DoubleSide })
+  // Blend the three directions of light in the vertex shader, keeping the flower transforms unchanged.
+  const weights = { value: V(0, 0, 1) }
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.weights = weights
+    shader.vertexShader =
+      'attribute vec3 morningLight,eveningLight; uniform vec3 weights;\n' +
+      shader.vertexShader.replace(
+        '#include <color_vertex>',
+        `
+    #include <color_vertex>
+    vColor.rgb = color.rgb * (morningLight * weights.x + eveningLight * weights.y + instanceColor * weights.z);
+    `,
+      )
+  }
   const temp = new T.Object3D(),
     cool = new T.Color('#b9cafa'),
     honey = new T.Color('#ffe7d6'),
@@ -351,6 +366,15 @@ export function trees(scene) {
         bottom = depth(p, 0.12, -0.87, 0.32),
         face = depth(p, -0.15, 0, 0.93)
       const amount = R(0.84, 1.14)
+      const sunlit = depth(p, 0.89, 0.38, -0.45)
+      const morning = new T.Color('#d4bdd7')
+        .multiplyScalar(0.49)
+        .add(new T.Color('#fffaf0').multiplyScalar(top * 0.76))
+        .add(new T.Color('#ffdce0').multiplyScalar(face * 0.2))
+      const evening = new T.Color('#be788e')
+        .multiplyScalar(0.63)
+        .add(new T.Color('#ffbe72').multiplyScalar(sunlit * 1.24))
+        .add(new T.Color('#ffdcc9').multiplyScalar(face * 0.34 + top * 0.15))
 
       const lightColor = new T.Color('#755273').multiplyScalar(0.67)
       lightColor
@@ -370,8 +394,13 @@ export function trees(scene) {
         temp.scale.setScalar(r)
         temp.updateMatrix()
         const color = new T.Color(palettes[Math.min(4, Math.floor((tint * 0.58 + R() * 0.42) ** 1.44 * 5))])
-        color.multiply(lightColor).multiplyScalar(amount * R(0.71, 1.16))
-        sets[pt.z > 0.67 || j % 4 === 0 ? 0 : 1].push({ matrix: temp.matrix.clone(), color })
+        color.multiplyScalar(amount * R(0.71, 1.16))
+        sets[pt.z > 0.67 || j % 4 === 0 ? 0 : 1].push({
+          matrix: temp.matrix.clone(),
+          color: color.clone().multiply(lightColor),
+          day: color.clone().multiply(morning),
+          dusk: color.multiply(evening),
+        })
       }
     }
     for (let p of t.sprigs) {
@@ -385,10 +414,22 @@ export function trees(scene) {
       temp.updateMatrix()
       greens.push({ matrix: temp.matrix.clone() })
     }
-    for (let i = 0; i < 2; i++) instance(t.g, geo[i], m, sets[i])
+    for (let i = 0; i < 2; i++) {
+      const shape = geo[i].clone()
+      for (const [name, slot] of [
+        ['morningLight', 'day'],
+        ['eveningLight', 'dusk'],
+      ]) {
+        const values = new Float32Array(sets[i].length * 3)
+        sets[i].forEach((item, k) => item[slot].toArray(values, 3 * k))
+        shape.setAttribute(name, new T.InstancedBufferAttribute(values, 3))
+      }
+      const flowers = instance(t.g, shape, m, sets[i])
+      flowers.castShadow = true
+    }
     const sph = new T.SphereGeometry(1, 6, 4)
     instance(t.g, sph, mat(C.bud), buds)
     instance(t.g, sph, mat(C.leaf), greens)
   }
-  return pair
+  return weights.value
 }

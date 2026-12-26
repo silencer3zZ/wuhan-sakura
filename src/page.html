@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}body{--ivory:#fff3e5;--pink:#ffd2df;--gold:#ecd1a2;--edge:4.4vw;background:#17283f;color:var(--ivory);margin:0;font-family:"STSong","Songti SC",SimSun,serif;overflow:hidden;user-select:none}
 canvas,#sky,main{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#sky{background:radial-gradient(ellipse 65% 45% at 68% 68%,#a4778ebb,transparent),radial-gradient(ellipse 90% 80% at 60% 47%,#43546e,#253b55 42%,#101f35 81%,#0c1728)}
+
 main{pointer-events:none;text-shadow:0 2px 18px #15223556}
 header,footer,section{position:absolute;left:var(--edge)}
 header,footer{display:flex;align-items:center;gap:14px}
@@ -23,6 +23,34 @@ footer{bottom:5.5vh;font-size:11px;letter-spacing:.23em;color:#f3dfd8}footer spa
 @media(max-aspect-ratio: 6/5){body{--edge:6vw}header{top:4vh}header svg{width:30px}header b{font-size:13px}header .en{font-size:8px}section{top:15%;transform:none;width:88vw}h1{font-size:min(9vw,7vh);margin:.24em 0}h1 br{display:none}.sub{font-size:10px}p{position:fixed;bottom:11%;font-size:13px;margin:0;line-height:1.65}.caption{font-size:12px}footer{font-size:9px;bottom:4%}footer span{font-size:13px}}
 @media(min-aspect-ratio:3/4) and (max-aspect-ratio:6/5){section{top:11%}h1{font-size:5vh}p{left:auto;right:6vw;top:11%}.caption{display:none}}
 @media(max-height:540px) and (min-aspect-ratio:6/5){header{transform-origin:left top;transform:scale(.7)}footer{font-size:8px}p{font-size:10px;margin-top:1em}.caption{font-size:10px}.sub{font-size:7px}}
+#sky{background:radial-gradient(ellipse 52% 49% at var(--sun-x,32%) 45%,var(--sun,transparent),transparent),radial-gradient(ellipse 65% 45% at 68% 68%,var(--haze,#a4778ebb),transparent),radial-gradient(ellipse 90% 80% at 60% 47%,var(--center,#43546e),var(--sky,#253b55) 42%,var(--edge-sky,#101f35) 81%,var(--corner,#0c1728))}
+main{ text-shadow:0 2px 18px var(--shade,#15223556)}
+header .en,footer,p{color:var(--ink,#f3dfd8)}
+.caption:before{background:var(--gold)}
+#clock{pointer-events:auto;position:absolute;left:50%;bottom:max(3.4vh,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(454px,92vw);background:linear-gradient(115deg,#263a51e8,#19283ede);box-shadow:inset 0 1px 0 #ffedef10,0 8px 30px #0f1c3329;border:1px solid #fbeae745;border-radius:23px;backdrop-filter:blur(18px);padding:10px 12px 6px;color:#fff3e5;text-shadow:none}
+.periods{display:flex;gap:6px}
+button{display:flex;align-items:center;justify-content:center;gap:9px;color:inherit;border:1px solid transparent;background:transparent;flex:1;min-width:0;border-radius:14px;height:38px;font:15px "STSong","Songti SC",SimSun,serif;letter-spacing:.05em;cursor:pointer;transition:background-color .25s,color .25s}
+button span{font:13px Georgia,serif;letter-spacing:.03em;opacity:.86}
+button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5}
+button:hover{background-color:#fff4ee14}
+button[aria-pressed=true]{background-color:#f9dae0;color:#293347;border-color:#ffede4bd}
+button:focus-visible,input:focus-visible{outline:2px solid #ffddac;outline-offset:2px}
+.adjust{display:flex;align-items:center;gap:15px;padding:2px 11px 0}
+output{font:16px Georgia,"Times New Roman",serif;letter-spacing:.06em;min-width:3.3em;color:#ffe5de;text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;flex:1;height:34px;margin-inline:1px}
+.track:before{content:"";position:absolute;height:2px;top:calc(50% - 1px);inset-inline:10px;border-radius:2px;background:linear-gradient(90deg,#ffe3b7,#f6b7cc var(--progress,100%),#ffffff45 var(--progress,100%))}
+.track svg{position:absolute;pointer-events:none;left:calc(10px + (100% - 20px)*var(--fraction,1));width:23px;height:23px;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px #15223b85);fill:#ffcbd6;stroke:#fff1e9;stroke-width:1.1}
+input[type=range]{position:absolute;background:transparent;appearance:none;inset:0;width:100%;height:100%;margin:0;cursor:pointer;touch-action:none;border-radius:12px}
+input::-webkit-slider-thumb{appearance:none;height:20px;width:20px;background:transparent}
+input::-moz-range-thumb{height:20px;width:20px;background:transparent;border:none}
+input::-moz-range-track{background:transparent}
+@media(max-aspect-ratio: 6/5){#clock{bottom:max(6.5vh,env(safe-area-inset-bottom))}footer{bottom:2%}p{bottom:calc(7.5vh + 98px)}}
+@media(max-aspect-ratio:3/4){section{top:12%}p{bottom:calc(7.5vh + 91px);font-size:12px}}
+@media(max-width:500px),(max-height:600px){#clock{padding:7px 7px 3px;border-radius:19px;width:min(390px,94vw)}.periods{gap:1px}button{gap:5px;font-size:13px;height:34px;padding:0;white-space:nowrap}button svg{width:15px}button span{font-size:11px}.adjust{gap:5px;padding:0 9px}output{font-size:14px}.track{height:34px}}
+@media(max-height:600px) and (min-aspect-ratio:6/5){#clock{bottom:2vh;width:min(366px,56vw)}footer{font-size:7px;gap:4px;letter-spacing:.08em}footer span{font-size:10px}section{top:45%}.track{height:26px}button{height:28px}#clock{padding:5px 6px 1px}}
+@media(max-height:640px) and (max-aspect-ratio:3/4){p{right:6vw;bottom:calc(7vh + 80px);font-size:10px;line-height:1.3}header{top:2vh}}
+@media(prefers-reduced-motion:no-preference){header,header svg,header .en,.sub,h1,.caption,p,footer,footer span{transition:color .16s linear}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style></head>
 <body>
 <div id="sky"></div><canvas aria-label="武汉樱花季立体微缩景观，可拖动旋转，滚轮缩放"></canvas>
@@ -33,6 +61,16 @@ footer{bottom:5.5vh;font-size:11px;letter-spacing:.23em;color:#f3dfd8}footer spa
 <h1>花开的<br>这一站</h1><div class="caption">樱花 · 城市微缩记</div>
 <p>春风途经江城，<br>把三月落成一场花雨。</p></section>
 <footer class="en"><span>03</span> /　SAKURA BUS STOP</footer>
+<div id="clock" role="group" aria-label="赏樱时光">
+<div class="periods">
+<button type="button" data-minute="540" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>晴樱<span>09:00</span></button>
+<button type="button" data-minute="1080" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 16h22M5 20h14M6 16a6 6 0 0 1 12 0M12 3v3M4 7l2 2m12 0 2-2M1 12h2m18 0h2"/></svg>暮樱<span>18:00</span></button>
+<button type="button" data-minute="1320" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 12.5A9 9 0 0 1 12 2ZM18 2v6m-3-3h6"/></svg>夜樱<span>22:00</span></button>
+</div>
+<div class="adjust"><div class="track"><input id="minutes" type="range" min="540" max="1320" step="1" value="1320" aria-label="场景时间" aria-valuetext="22:00">
+<svg viewBox="-25 -25 50 50" aria-hidden="true"><defs><path id="lobe" d="M0 0 Q-16-15 -4-23 L0-20 4-23 Q16-15 0 0"/></defs><use href="#lobe"/><use href="#lobe" transform="rotate(72)"/><use href="#lobe" transform="rotate(144)"/><use href="#lobe" transform="rotate(216)"/><use href="#lobe" transform="rotate(288)"/><circle r="5.5" fill="#e9ae60"/></svg></div>
+<output for="minutes" aria-live="off">22:00</output></div>
+</div>
 </main>
 <!--license-->
 <script>/*APP*/</script></body></html>

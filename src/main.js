@@ -4,6 +4,7 @@ import { base, stop } from './stop.js'
 import { bus } from './bus.js'
 import { trees, floret } from './trees.js'
 import { finishing } from './finish.js'
+import { timeControl } from './time.js'
 import { petals } from './rain.js'
 const canvas = document.querySelector('canvas')
 const renderer = new T.WebGLRenderer({
@@ -37,11 +38,12 @@ key.shadow.bias = -0.00022
 Object.assign(key.shadow.camera, { left: -13, right: 13, top: 12, bottom: -10, near: 0.5, far: 42 })
 const rim = new T.DirectionalLight('#fdc9ce', 1.633)
 rim.position.set(6, 11, -12)
-scene.add(key, rim, new T.HemisphereLight('#c0d9ff', '#977a9b', CONFIG.lights.sky))
+const hemi = new T.HemisphereLight('#c0d9ff', '#977a9b', CONFIG.lights.sky)
+scene.add(key, rim, hemi)
 base(scene)
 stop(scene, floret)
 bus(scene, floret)
-trees(scene)
+const weights = trees(scene)
 const rain = petals(scene)
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 let distance,
@@ -52,10 +54,23 @@ function layout() {
     h = innerHeight,
     a = w / h,
     stack = a <= 1.2
-  const share = stack ? 0.945 : 0.697,
-    fullHeight = stack ? (a >= 0.75 ? 0.719 : 0.51) : 0.878
+  const clearance = h - document.getElementById('clock').getBoundingClientRect().top + 12
+  const shift = Math.max(0, (clearance / h - 0.007) * 0.5)
+  const share = stack ? 0.928 : 0.697,
+    fullHeight = stack
+      ? a >= 0.75
+        ? Math.min(0.7, 0.98 - clearance / h - 0.13)
+        : Math.min(0.47, 0.86 - clearance / h - 0.23)
+      : 0.938 * (0.94 - clearance / h)
   camera.aspect = a
-  camera.setViewOffset(w, h, stack ? 0 : -0.141 * w, stack ? (a >= 0.75 ? -0.047 : -0.063) * h : 0, w, h)
+  camera.setViewOffset(
+    w,
+    h,
+    stack ? 0 : -0.141 * w,
+    stack ? (a >= 0.75 ? -0.008 : -0.006) * h : shift * h,
+    w,
+    h,
+  )
   distance = Math.max(22.16 / (share * a), 15.11 / fullHeight) / 2 / Math.tan((conf.fov * PI) / 360)
   controls.minDistance = Math.max(12, distance * 0.34)
   controls.maxDistance = distance * 1.65
@@ -70,6 +85,7 @@ function layout() {
 }
 layout()
 window.addEventListener('resize', layout)
+const clock = timeControl({ scene, key, rim, hemi, renderer, weights })
 controls.addEventListener('start', () => (starting = false))
 let elapsed = 0,
   last = 0
@@ -86,9 +102,10 @@ function draw(t) {
   const focus = controls.getDistance()
   scene.fog.near = Math.max(distance, focus) * 0.97
   scene.fog.far = Math.max(distance, focus) + 49
+  clock.update(dt)
   rain(elapsed, dt)
   renderer.info.reset()
-  finish.render(scene, focus)
+  finish.render(scene, focus, weights.z)
 }
 renderer.setAnimationLoop(draw)
 if (location.search.includes('review')) {
@@ -96,6 +113,7 @@ if (location.search.includes('review')) {
     get stats() {
       return {
         ...renderer.info.render,
+        time: clock.state,
         elapsed,
         distance,
         radius: controls.getDistance(),
