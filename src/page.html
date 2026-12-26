@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>花开的这一站 · 武汉樱花季</title>
+<style>
+*{box-sizing:border-box}body{--ivory:#fff3e5;--pink:#ffd2df;--gold:#ecd1a2;--edge:4.4vw;background:#17283f;color:var(--ivory);margin:0;font-family:"STSong","Songti SC",SimSun,serif;overflow:hidden;user-select:none}
+canvas,#sky,main{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#sky{background:radial-gradient(ellipse 65% 45% at 68% 68%,#a4778ebb,transparent),radial-gradient(ellipse 90% 80% at 60% 47%,#43546e,#253b55 42%,#101f35 81%,#0c1728)}
+main{pointer-events:none;text-shadow:0 2px 18px #15223556}
+header,footer,section{position:absolute;left:var(--edge)}
+header,footer{display:flex;align-items:center;gap:14px}
+header{top:5.4vh}header svg{width:40px;color:var(--pink)}
+header b{display:block;font-weight:400;font-size:16px;letter-spacing:.19em}
+.en{font-family:Georgia,"Times New Roman",serif}
+header .en{font-size:9px;letter-spacing:.22em;color:#f8e0d8;margin-top:6px}
+section{top:49%;transform:translateY(-50%)}
+.sub{font-size:clamp(9px,.77vw,15px);letter-spacing:.21em;color:var(--gold)}
+h1{margin:.32em 0 .42em -.05em;font-size:min(5.75vw,10vh);font-weight:400;line-height:1.16;letter-spacing:.09em}
+.caption{font-size:clamp(13px,1.08vw,19px);letter-spacing:.23em;color:var(--pink);display:flex;align-items:center;gap:14px}
+.caption:before{content:"";display:block;height:1px;width:2.6em;background:linear-gradient(90deg,#d8b77a,#d8b77a88)}
+p{font-size:clamp(13px,1.04vw,20px);letter-spacing:.12em;line-height:2.05;color:#fcece3e0;margin:2em 0 0}
+footer{bottom:5.5vh;font-size:11px;letter-spacing:.23em;color:#f3dfd8}footer span{font-size:17px;color:var(--gold)}
+@media(max-aspect-ratio: 6/5){body{--edge:6vw}header{top:4vh}header svg{width:30px}header b{font-size:13px}header .en{font-size:8px}section{top:15%;transform:none;width:88vw}h1{font-size:min(9vw,7vh);margin:.24em 0}h1 br{display:none}.sub{font-size:10px}p{position:fixed;bottom:11%;font-size:13px;margin:0;line-height:1.65}.caption{font-size:12px}footer{font-size:9px;bottom:4%}footer span{font-size:13px}}
+@media(min-aspect-ratio:3/4) and (max-aspect-ratio:6/5){section{top:11%}h1{font-size:5vh}p{left:auto;right:6vw;top:11%}.caption{display:none}}
+@media(max-height:540px) and (min-aspect-ratio:6/5){header{transform-origin:left top;transform:scale(.7)}footer{font-size:8px}p{font-size:10px;margin-top:1em}.caption{font-size:10px}.sub{font-size:7px}}
+</style></head>
+<body>
+<div id="sky"></div><canvas aria-label="武汉樱花季立体微缩景观，可拖动旋转，滚轮缩放"></canvas>
+<main>
+<header><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><defs><g id="petal"><path d="M-4.1-5.7 Q-13-16 -4-23 L0-19.7 4-23 Q13-16 4.1-5.7"/><path d="M0-2V-9"/><circle cy="-10" r="1"/></g></defs><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="2.3"/></svg>
+<div><b>武汉　花开的这一站</b><div class="en">WUHAN / CHERRY BLOSSOM</div></div></header>
+<section><div class="en sub">A STOP UNDER THE BLOSSOMS</div>
+<h1>花开的<br>这一站</h1><div class="caption">樱花 · 城市微缩记</div>
+<p>春风途经江城，<br>把三月落成一场花雨。</p></section>
+<footer class="en"><span>03</span> /　SAKURA BUS STOP</footer>
+</main>
+<!--license-->
+<script>/*APP*/</script></body></html>
