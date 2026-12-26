@@ -269,7 +269,7 @@ function grove(y, height, pal = sakura) {
 }
 function water(y, colors, reflectionX, shine) {
   // Ripples borrow color from the opposite bank, in broken mirrored strips.
-  const copy = new OffscreenCanvas(c.canvas.width, c.canvas.height)
+  const copy = paintSurface(c.canvas.width, c.canvas.height)
   copy.getContext('2d').drawImage(c.canvas, 0, 0)
   const s = copy.width / W
   rect(0, y, W, H - y, fade(y, H, colors))
@@ -949,9 +949,16 @@ function grain() {
     }
   c.putImageData(data, 0, 0)
 }
+function paintSurface(w, h) {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h)
+  const surface = document.createElement('canvas')
+  surface.width = w
+  surface.height = h
+  return surface
+}
 export function makePrint(i) {
   seed = 15602 + i * 785
-  const sheet = new OffscreenCanvas(1536, 2400)
+  const sheet = paintSurface(1536, 2400)
   c = sheet.getContext('2d', { willReadFrequently: true })
   c.scale(1.5, 1.5)
   c.lineJoin = 'round'
@@ -963,5 +970,156 @@ export function makePrint(i) {
   const washColor = ['#fff8e2d9', '#fff9e6db', '#ffe9d9bc', '#182542ee'][i]
   for (let j = 0; j < 3; j++) halo(x, 164 + j * 131, 222, washColor)
   lettering(i)
-  return sheet.transferToImageBitmap()
+  return sheet.transferToImageBitmap?.() ?? sheet
+}
+
+// The East Lake vignette uses the same brushwork as the magazine, without poster lettering.
+export function ticketScene(canvas) {
+  c = canvas.getContext('2d', { willReadFrequently: true })
+  seed = 4971
+  c.save()
+  c.scale(canvas.width / W, canvas.height / 900)
+  rect(0, 0, W, 900, fade(0, 619, ['#8fc0d5', '#fff5e0', '#f1bcb8']))
+  clouds(24, 22, 438, '#fff9ec')
+  halo(638, 325, 142, '#fff6bce6')
+  oval(635, 316, 44, 44, '#fff8d8')
+  for (let j = 0; j < 3; j++) ridge(383 + j * 41, 67 - j * 11, ['#a4aebe8f', '#7798a4b4', '#5d8386'][j])
+  pagoda(755, 492, 0.84)
+  grove(510, 57, ['#ce9198', '#f6c6c4', '#ffe9d6', '#739091'])
+  water(510, ['#94c4c8', '#add5d1', '#6e97af'], 614, '#fff7c6c9')
+  birds(551, 244, 4, '#526e81')
+  boat(813, 599, 0.42, '#605368', true)
+  path(
+    [
+      [0, 540],
+      [1040, 735],
+      [1040, 920],
+      [0, 920],
+    ],
+    '#b3a0a0',
+  )
+  path(
+    [
+      [0, 610],
+      [1040, 760],
+      [1040, 920],
+      [0, 920],
+    ],
+    '#726b79',
+  )
+  for (let i = 0; i < 158; i++) {
+    const x = rnd(0, W),
+      y = rnd(794, 913)
+    brush(x, y, x + rnd(6, 153), y + rnd(-3, 8), rnd(1, 6), pick(['#ffd7c0b0', '#eebccb81', '#fff0dd67']))
+  }
+  for (let i = 0; i < 21; i++) {
+    const x = 40 * i + 280,
+      y = 620 + 0.106 * x
+    rect(x, y - 65, 4, 65, '#456065')
+    oval(x + 2, y - 65, 5, 5, '#385266')
+  }
+  path(
+    [
+      [240, 582],
+      [1030, 664],
+    ],
+    '#526775',
+    5,
+  )
+  for (let j = 0; j < 12; j++) {
+    let x = j * 33
+    brush(x, 676 - j * 6, x + 22, 188, 27, '#58404d')
+    puff(x, 273, 156, sakura, 88)
+  }
+  twig(-19, 412, 284, -0.77, 5, 53, sakura, '#5c434c', true)
+  twig(-11, 50, 322, 0.01, 4, 37, sakura, '#654553', true)
+  twig(1041, 171, 141, -2.83, 4, 22, sakura, '#775268', true)
+  twig(-21, 872, 133, -0.98, 4, 22, sakura, '#724151', true)
+  // Painted three-quarter view of the double-decker.
+  c.save()
+  c.translate(214, 432)
+  oval(249, 343, 302, 23, '#33223e72')
+  const shell = '#c25475',
+    ink = '#343848',
+    glaze = '#475e71',
+    vanilla = '#fff0d6'
+  const panel = (x, y, w, h, r, col) => {
+    c.fillStyle = col
+    c.beginPath()
+    c.roundRect(x, y, w, h, r)
+    c.fill()
+  }
+  for (let x of [32, 184, 442]) {
+    oval(x, 313, 35, 44, ink)
+    oval(x, 313, 21, 28, vanilla)
+    oval(x, 313, 12, 18, '#cf7881')
+  }
+  c.save()
+  c.transform(1, -0.077, 0, 1, 123, 28)
+  panel(0, 96, 390, 218, 13, shell)
+  panel(0, 94, 390, 195, 12, '#ed8da3')
+  rect(3, 104, 377, 8, vanilla)
+  for (let i = 0; i < 7; i++) {
+    let x = 12 + i * 53
+    if (i === 1 || i === 4) {
+      panel(x, 129, 48, 180, 4, vanilla)
+      for (let k of [4, 26]) panel(x + k, 134, 18, 89, 3, ink)
+      rect(x + 22, 131, 3, 176, '#b18e81')
+    } else {
+      panel(x, 129, 47, 99, 6, ink)
+      rect(x + 5, 135, 36, 68, glaze)
+      rect(x + 4, 145, 38, 4, vanilla)
+      path(
+        [
+          [x + 6, 158],
+          [x + 6, 190],
+          [x + 34, 156],
+        ],
+        '#b5ced58c',
+      )
+    }
+  }
+  for (let x of [76, 320]) {
+    oval(x, 308, 35, 42, ink)
+    oval(x, 308, 23, 27, '#e9c8b0')
+    oval(x, 308, 14, 17, '#a76174')
+  }
+  for (let i = 0; i < 8; i++) flower(rnd(134, 212), rnd(241, 278), rnd(4, 13), vanilla)
+  panel(2, 0, 102, 103, 8, shell)
+  for (let j = 0; j < 2; j++) rect(9 + 47 * j, 12, 39, 70, glaze)
+  for (let j = 0; j < 6; j++) panel(112 + j * 46, 58, 31, 35, 4, '#93533c')
+  for (let j = 0; j < 12; j++) rect(98 + 26 * j, 27, 4, 66, '#935f42')
+  rect(98, 23, 288, 6, '#efd6a2')
+  rect(98, 58, 288, 3, '#edbf87')
+  for (let x of [142, 243, 338]) puff(x, 72, 31, sakura, 22)
+  c.restore()
+  c.transform(1, 0.106, 0, 1, 0, 12)
+  panel(-11, 0, 151, 324, 20, '#e97894')
+  panel(-13, 0, 156, 14, 7, vanilla)
+  for (let j = 0; j < 2; j++) {
+    panel(-2, 20 + j * 112, 133, 86 + j * 29, 7, ink)
+    rect(4, 25 + j * 112, 121, 64 + j * 24, glaze)
+    path(
+      [
+        [10, 28 + j * 112],
+        [10, 86 + j * 112],
+        [82, 28 + j * 112],
+      ],
+      '#b7dbdf8a',
+    )
+    rect(60, 22 + j * 112, 6, 76 + j * 25, ink)
+  }
+  panel(8, 103, 115, 30, 5, '#493246')
+  text('东湖专线', 66, 119, 19, vanilla)
+  rect(-5, 257, 139, 6, vanilla)
+  for (let x of [10, 119]) {
+    oval(x, 285, 14, 14, ink)
+    oval(x, 285, 10, 10, '#ffecad')
+  }
+  panel(39, 281, 48, 23, 2, ink)
+  rect(-8, 308, 144, 7, '#ffe4dc')
+  c.restore()
+  for (let j = 0; j < 198; j++) petal(rnd(0, W), rnd(75, 900), rnd(3, 11), pick(sakura))
+  c.restore()
+  grain()
 }

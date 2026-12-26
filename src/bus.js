@@ -392,4 +392,5 @@ export function bus(scene, flowers) {
   }
   g.scale.x = 1.054
   batch(g)
+  return g
 }

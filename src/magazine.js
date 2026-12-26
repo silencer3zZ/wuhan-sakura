@@ -102,7 +102,7 @@ export function magazine({ canvas, camera, controls, renderer, stop, haltIntro }
     sheet.width = bitmap.width
     sheet.height = bitmap.height
     sheet.getContext('2d').drawImage(bitmap, 0, 0)
-    bitmap.close()
+    bitmap.close?.()
     const tex = new T.CanvasTexture(sheet)
     tex.colorSpace = T.SRGBColorSpace
     tex.anisotropy = 4

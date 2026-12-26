@@ -75,9 +75,9 @@ export function finishing(renderer, camera) {
  gl_FragColor=mix(gl_FragColor,vec4(min(soft.rgb,vec3(1.)),soft.a),reading*.98);
  }
  #include <colorspace_fragment>
- if(d>470.)gl_FragColor.rgb*=smoothstep(.0,.07,max(rgb.r,max(rgb.g,rgb.b)))*.79+.21;
+ if(d>470.)gl_FragColor.rgb*=mix(smoothstep(.0,.07,max(rgb.r,max(rgb.g,rgb.b)))*.79+.21,1.,reading);
  // Suppress light fringes introduced by encoding premultiplied edges over the pale sky.
- gl_FragColor.rgb=mix(min(gl_FragColor.rgb,vec3(sample0.a)),gl_FragColor.rgb,night);
+ gl_FragColor.rgb=mix(min(gl_FragColor.rgb,vec3(gl_FragColor.a)),gl_FragColor.rgb,night);
  }
  `,
   })

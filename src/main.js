@@ -1,3 +1,4 @@
+import { boardingPass } from './ticket.js'
 import { magazine } from './magazine.js'
 import { T, CONFIG, C, V, PI } from './kit.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -43,7 +44,7 @@ const hemi = new T.HemisphereLight('#c0d9ff', '#977a9b', CONFIG.lights.sky)
 scene.add(key, rim, hemi)
 base(scene)
 const shelter = stop(scene, floret)
-bus(scene, floret)
+const vehicle = bus(scene, floret)
 const weights = trees(scene)
 const rain = petals(scene)
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
@@ -96,6 +97,16 @@ const reading = magazine({
   haltIntro: () => (starting = false),
 })
 window.addEventListener('resize', reading.resize)
+const ticket = boardingPass({
+  canvas,
+  camera,
+  controls,
+  renderer,
+  vehicle,
+  reading,
+  clock,
+  haltIntro: () => (starting = false),
+})
 controls.addEventListener('start', () => (starting = false))
 let elapsed = 0,
   last = 0
@@ -109,15 +120,17 @@ function draw(t) {
     if (k === 1) starting = false
   }
   if (reading.active) reading.animate(dt)
-  else controls.update()
+  else if (!ticket.active) controls.update()
+  ticket.tick(dt)
   const focus = controls.getDistance()
   scene.fog.near = Math.max(distance, focus) * 0.97
   scene.fog.far = Math.max(distance, focus) + 49
-  clock.update(dt)
+  if (!ticket.active) clock.update(dt)
   rain(elapsed, dt)
   renderer.info.reset()
-  finish.render(scene, focus, weights.z, reading.opacity)
+  finish.render(scene, focus, weights.z, Math.max(reading.opacity, ticket.opacity))
   reading.render()
+  ticket.render(dt)
 }
 renderer.setAnimationLoop(draw)
 if (location.search.includes('review')) {
@@ -128,6 +141,7 @@ if (location.search.includes('review')) {
         ...renderer.info.render,
         time: clock.state,
         reading: reading.state,
+        ticket: ticket.state,
         elapsed,
         distance,
         radius: controls.getDistance(),

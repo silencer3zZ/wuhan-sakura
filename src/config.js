@@ -107,6 +107,7 @@ export const CONFIG = {
       },
     ],
   },
+  ticket: { width: 1200, height: 480, seam: 956, threshold: 0.7, entry: 2.85 },
   reading: { travel: 1.74, turn: 0.78, paperAspect: 0.64 },
   camera: { azimuth: -0.408, elevation: 0.327, fov: 30, duration: 3.35 },
 }

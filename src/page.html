@@ -81,6 +81,24 @@ body.reading main{opacity:0;pointer-events:none}
 }
 @media(min-aspect-ratio:6/5) and (max-width:1080px){#reader .mast{left:3vw;gap:7px}.mast h2{font-size:14px}.mast svg{width:23px}.mast .en{font-size:8px;letter-spacing:.16em}}
 @media(max-height:540px) and (min-aspect-ratio:6/5){#reader .mast{left:3vw}.mast h2{font-size:13px}.mast svg{width:20px}.mast .en{display:none}}
+#ticket{position:fixed;inset:0;z-index:4;color:#fff2dc;visibility:hidden;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.ticket-open main{opacity:0}
+#ticket.live{visibility:visible;pointer-events:auto}
+#ticket-close{position:absolute;right:max(4vw,20px);top:max(4vh,env(safe-area-inset-top),18px);width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffead857;border-radius:50%;background:#17283f75;backdrop-filter:blur(12px)}
+#ticket-close:focus:not(:focus-visible){outline:0}
+#ticket-close svg{width:23px;height:23px}
+#ticket-close:hover{background:#77384dab}
+#tear{position:absolute;border:0;border-radius:3px;background:transparent;padding:0;touch-action:none;cursor:grab}
+#tear:active, #ticket.dragging{cursor:grabbing}
+#tear[hidden]{display:none}
+#ticket-hint{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.17em;font-size:clamp(15px,1.2vw,21px);text-shadow:0 2px 12px #0e1729;display:flex;align-items:center;gap:15px;color:#fff3e7}
+#ticket-hint svg{width:21px;height:21px;stroke:#ffcbce;fill:none;stroke-width:1.45}
+#ticket-hint.done{color:#ffdae1}
+#ticket-hint.done svg{display:none}
+#ticket-hint.done:before,#ticket-hint.done:after{content:"";width:30px;height:1px;background:#efd4a3ae}
+#ticket-key{position:fixed;left:50%;top:-100px;transform:translateX(-50%);background:#293549;color:#fff5e7;padding:0 19px}
+#ticket-key:focus-visible{top:10px}
+@media(max-width:500px){#ticket-hint{font-size:14px;letter-spacing:.08em;gap:8px}#ticket-close{right:16px}}
 </style></head>
 <body>
 <div id="sky"></div><canvas aria-label="武汉樱花季立体微缩景观，可拖动旋转，滚轮缩放"></canvas>
@@ -102,7 +120,14 @@ body.reading main{opacity:0;pointer-events:none}
 <output for="minutes" aria-live="off">22:00</output></div>
 </div>
 <button id="open-book" type="button">翻阅樱花季候车杂志</button>
+<button type="button" id="ticket-key">领取樱花车票</button>
 </main>
+<div id="ticket" role="dialog" aria-modal="true" aria-hidden="true" aria-label="樱花车票">
+<button id="ticket-close" type="button" aria-label="关闭车票"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+<button id="tear" type="button" aria-label="向右下方拖动副券，或按回车键检票" hidden></button>
+<div id="ticket-hint" aria-live="polite"><span>轻轻向右下方拉动副券</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l15 15m-11 0h11V8"/></svg></div>
+<div class="sr" id="ticket-description"></div>
+</div>
 <div id="reader" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reading-title">
 <div class="mast">
 <svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="2.3"/></svg>
