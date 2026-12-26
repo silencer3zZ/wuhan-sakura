@@ -292,9 +292,10 @@ function tree(scene, x, z, id) {
       )
       dots.push({ tip, m, size: R(0.81, 1.24), tint: R() })
     }
-    merge(g, branches, bark)
+    merge(crown, branches, bark)
     delete g.userData.addVolume
   }
+  const crown = group(g)
   g.name = 'landscape'
   pool(g, 0, 0.012, 0, 3.57, 2.47, '#1a1017', 0.89)
   for (let k of [-1, 1]) {
@@ -305,7 +306,7 @@ function tree(scene, x, z, id) {
     glow(g, a, 0.167, 0.599, 1.739, 1.339, '#ffad6a', 0.647)
     pool(g, a, 0.015, 0.599, 2.183, 1.862, '#ffae67', 0.6, true)
   }
-  return { g, dots, sprigs, x, z, id }
+  return { g, crown, dots, sprigs, x, z, id }
 }
 // Coarse volumetric light extinction from the blossom distribution, baked once.
 export function trees(scene) {
@@ -415,7 +416,7 @@ export function trees(scene) {
       greens.push({ matrix: temp.matrix.clone() })
     }
     for (let i = 0; i < 2; i++) {
-      const shape = geo[i].clone()
+      const shape = geo[CONFIG.mobile ? 1 : i].clone()
       for (const [name, slot] of [
         ['morningLight', 'day'],
         ['eveningLight', 'dusk'],
@@ -424,12 +425,19 @@ export function trees(scene) {
         sets[i].forEach((item, k) => item[slot].toArray(values, 3 * k))
         shape.setAttribute(name, new T.InstancedBufferAttribute(values, 3))
       }
-      const flowers = instance(t.g, shape, m, sets[i])
+      const flowers = instance(t.crown, shape, m, sets[i])
       flowers.castShadow = true
     }
     const sph = new T.SphereGeometry(1, 6, 4)
-    instance(t.g, sph, mat(C.bud), buds)
-    instance(t.g, sph, mat(C.leaf), greens)
+    instance(t.crown, sph, mat(C.bud), buds)
+    instance(t.crown, sph, mat(C.leaf), greens)
   }
-  return weights.value
+  return {
+    weights: weights.value,
+    pair: pair.map((t) => ({
+      root: t.crown,
+      center: V(t.x, 0.204, t.z),
+      tips: t.dots.map((d) => d.tip.add(V(t.x, 0.204, t.z))),
+    })),
+  }
 }

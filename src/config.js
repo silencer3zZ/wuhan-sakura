@@ -1,4 +1,6 @@
 export const CONFIG = {
+  mobile: matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent),
+  performance: { mobilePixels: 1150000, desktopPixels: 3600000, mobileShadow: 1024, desktopShadow: 2048 },
   colors: {
     snow: '#FFF8F8',
     pale: '#FFE1EA',
@@ -19,7 +21,7 @@ export const CONFIG = {
   },
   bus: { length: 10.1, width: 2.62, x: 3.12, z: 1.17 },
   canopy: { clusters: 1280, extra: 390, flowers: 9, radius: 0.099 },
-  rain: { count: 490, pool: 1100, ground: 2150 },
+  rain: { count: 490, pool: 1320, heavy: 830, burst: 240, duration: 4.35, ground: 2150 },
   lights: { sky: 0.69, key: 1.31, shelter: 3.7, cabin: 4.6, root: 6.2 },
   time: {
     transition: 1.5,

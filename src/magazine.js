@@ -40,7 +40,7 @@ function printAhead(accept) {
     fallback()
   }
 }
-export function magazine({ canvas, camera, controls, renderer, stop, haltIntro }) {
+export function magazine({ canvas, camera, controls, renderer, stop, haltIntro, invalidate }) {
   const get = (id) => document.getElementById(id)
   const reader = get('reader'),
     main = document.querySelector('main'),
@@ -75,7 +75,6 @@ export function magazine({ canvas, camera, controls, renderer, stop, haltIntro }
     progress = 0,
     mode = 'idle',
     opener = null,
-    contact = null,
     gesture = null
   let home = null,
     layout,
@@ -95,13 +94,14 @@ export function magazine({ canvas, camera, controls, renderer, stop, haltIntro }
       const material = stop.artwork.material
       if (!photos.includes(material.map)) material.map?.dispose()
       material.map = photos[page]
+      invalidate()
     }
   }
   printAhead((i, bitmap) => {
     const sheet = document.createElement('canvas')
-    sheet.width = bitmap.width
-    sheet.height = bitmap.height
-    sheet.getContext('2d').drawImage(bitmap, 0, 0)
+    sheet.width = CONFIG.mobile ? Math.min(896, bitmap.width) : bitmap.width
+    sheet.height = Math.round((bitmap.height * sheet.width) / bitmap.width)
+    sheet.getContext('2d').drawImage(bitmap, 0, 0, sheet.width, sheet.height)
     bitmap.close?.()
     const tex = new T.CanvasTexture(sheet)
     tex.colorSpace = T.SRGBColorSpace
@@ -276,25 +276,6 @@ export function magazine({ canvas, camera, controls, renderer, stop, haltIntro }
       flip ? Math.sign(flip.to - page) : 1,
     )
   }
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button || !e.isPrimary) {
-      contact = null
-      return
-    }
-    const id = hit(e)
-    contact = id < 0 ? null : { id, x: e.clientX, y: e.clientY, pointer: e.pointerId }
-  })
-  canvas.addEventListener('pointermove', (e) => {
-    if (contact && Math.hypot(e.clientX - contact.x, e.clientY - contact.y) > 7) contact = null
-    if (!e.buttons && mode === 'idle') canvas.style.cursor = hit(e) >= 0 ? 'pointer' : ''
-  })
-  canvas.addEventListener('pointercancel', () => (contact = null))
-  canvas.addEventListener('pointerup', (e) => {
-    const p = contact
-    contact = null
-    if (p && p.pointer === e.pointerId && p.id === hit(e) && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8)
-      open()
-  })
   invoker.onclick = open
   for (const [button, action] of [
     [close, leave],
@@ -346,6 +327,8 @@ export function magazine({ canvas, camera, controls, renderer, stop, haltIntro }
   resize()
   return {
     resize,
+    hit,
+    open,
     animate,
     render,
     get active() {

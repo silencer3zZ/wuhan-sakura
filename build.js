@@ -6,6 +6,7 @@ async function bundle(source, out) {
     source,
     '--bundle',
     '--minify',
+    '--target=es2020',
     '--outfile=' + out,
     '--loader:.worker=text',
     '--legal-comments=inline',
@@ -16,6 +17,7 @@ async function bundle(source, out) {
       entryPoints: [source],
       bundle: true,
       minify: true,
+      target: 'es2020',
       outfile: out,
       loader: { '.worker': 'text' },
       legalComments: 'inline',
@@ -26,6 +28,7 @@ await bundle('src/main.js', '.build.js')
 writeFileSync(
   'index.html',
   read('src/page.html', 'utf8')
+    .replace('PREVIEW_IMAGE', read('src/preview.jpg').toString('base64'))
     .replace('/*APP*/', () => read('.build.js', 'utf8').replaceAll('</script', '<\\/script'))
     .replace('<!--license-->', () => '<!--' + read('node_modules/three/LICENSE', 'utf8') + '-->'),
 )

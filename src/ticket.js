@@ -24,7 +24,6 @@ export function boardingPass({ canvas, camera, controls, renderer, vehicle, read
   let mode = 'idle',
     scale = 1,
     drag = null,
-    tap = null,
     elastic = 0,
     stage,
     amount,
@@ -36,7 +35,7 @@ export function boardingPass({ canvas, camera, controls, renderer, vehicle, read
     if (reading.active || mode !== 'idle') return false
     cursor.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
     ray.setFromCamera(cursor, camera)
-    return ray.ray.intersectsBox(bounds) && ray.intersectObjects(parts, false).length > 0
+    return ray.ray.intersectsBox(bounds) && ray.intersectObjects(parts, false)[0]?.distance
   }
   function resize() {
     const w = innerWidth,
@@ -163,25 +162,6 @@ export function boardingPass({ canvas, camera, controls, renderer, vehicle, read
       ;(document.activeElement === close && !tear.hidden ? tear : close).focus({ preventScroll: true })
     }
   })
-  canvas.addEventListener('pointerdown', (e) => {
-    tap = e.isPrimary && !e.button && hit(e) ? [e.clientX, e.clientY, e.pointerId] : null
-  })
-  canvas.addEventListener('pointermove', (e) => {
-    if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 7) tap = null
-    if (!e.buttons && hit(e)) canvas.style.cursor = 'pointer'
-  })
-  canvas.addEventListener('pointercancel', () => (tap = null))
-  canvas.addEventListener('pointerup', (e) => {
-    const start = tap
-    tap = null
-    if (
-      start &&
-      start[2] === e.pointerId &&
-      Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 8 &&
-      hit(e)
-    )
-      open()
-  })
   window.addEventListener('resize', resize)
   function tick(dt) {
     if (mode === 'idle') return
@@ -228,6 +208,8 @@ export function boardingPass({ canvas, camera, controls, renderer, vehicle, read
     shell.style.opacity = 1 - s.exit
   }
   return {
+    hit,
+    open,
     tick,
     render(dt) {
       if (mode !== 'idle') stage.render(renderer, s, dt, reduced())

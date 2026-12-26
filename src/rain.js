@@ -12,7 +12,7 @@ function surface(x, z, y) {
   if (Math.abs(x) < 8.94 && Math.abs(z) < 3.746) return z < -0.68 ? 0.204 : z < -0.42 ? 0.234 : 0.008
   return -1.37
 }
-export function petals(scene) {
+export function petals(scene, pair, depth) {
   const geom = petalGeometry(0, true),
     list = []
   function place(x, y, z, s) {
@@ -57,7 +57,7 @@ export function petals(scene) {
         )
       }
   instance(scene, geom, flat('#ffffff', { vertexColors: true, side: T.DoubleSide }), list)
-  const { count, pool } = CONFIG.rain
+  const { count, pool, heavy, burst, duration } = CONFIG.rain
   const anim = geom.clone(),
     alpha = new T.InstancedBufferAttribute(new Float32Array(pool), 1)
   anim.setAttribute('opacityFactor', alpha)
@@ -71,11 +71,17 @@ export function petals(scene) {
       '#include <project_vertex>',
       '#include <project_vertex>\nopa*=smoothstep(1.95,4.6,-mvPosition.z);',
     )
+    s.uniforms.cover = { value: depth.texture }
+    s.uniforms.screenSize = { value: depth.size }
     s.fragmentShader =
-      'varying float opa;\n' +
-      s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=opa;')
+      'varying float opa; uniform sampler2D cover; uniform vec2 screenSize;\n' +
+      s.fragmentShader.replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\nif(gl_FragCoord.z>texture2D(cover,gl_FragCoord.xy/screenSize).x+.000001)discard; diffuseColor.a*=opa;',
+      )
   }
   const snow = new T.InstancedMesh(anim, m, pool)
+  snow.layers.set(7)
   snow.frustumCulled = false
   snow.count = count
   scene.add(snow)
@@ -95,12 +101,59 @@ export function petals(scene) {
       time: 0,
     }
   })
-  return (time, dt) => {
+  let density = count,
+    visible = count
+  const ages = [duration, duration],
+    reduced = matchMedia('(prefers-reduced-motion:reduce)')
+  function shake(id) {
+    ages[id] = 0
+    const t = pair[id]
+    for (let i = 0; i < burst; i++) {
+      const p = particles[heavy + id * burst + i],
+        origin = pick(t.tips)
+      p.time = 0
+      p.x = origin.x
+      p.y = origin.y - 0.17
+      p.z = origin.z + 0.28
+      p.vx = R(-0.85, 1.65)
+      p.delay = R(0, 0.65)
+      p.fall = R(1.4, 2.62)
+      p.r = R(0.086, 0.18)
+    }
+  }
+  function update(time, dt) {
+    let changed = false
+    for (const [id, t] of pair.entries()) {
+      if (ages[id] >= duration) continue
+      const age = (ages[id] = Math.min(duration, ages[id] + dt))
+      const damp = Math.exp(-1.9 * age) * (reduced.matches ? 0 : 1) * Math.max(0, 1 - age / 2.65)
+      if (age < 2.8) {
+        t.root.rotation.z = 0.038 * damp * Math.sin(12.2 * age)
+        t.root.rotation.x = 0.021 * damp * Math.sin(9.9 * age)
+        changed = true
+      }
+    }
+    visible += Math.sign(density - visible) * Math.min(Math.abs(density - visible), dt * 1700)
+    const base = Math.round(visible)
+    let drawn = 0
+    snow.count = ages[1] < duration ? heavy + burst * 2 : ages[0] < duration ? heavy + burst : base
+    snow.visible = snow.count > 0
+    if (!snow.visible) return changed
     const gust = Math.pow(Math.max(0, Math.sin(time * 0.594)), 8) * 1.55
     for (let i = 0; i < snow.count; i++) {
       let p = particles[i],
         b = p.spin * time + p.a
-      p.vx += (0.097 + Math.sin(b) * 0.551 + gust * 0.685 - p.vx) * dt * 2.3
+      const extra = i >= heavy,
+        id = i >= heavy + burst ? 1 : 0,
+        age = ages[id]
+      if (i >= base && (!extra || age >= duration || age < p.delay)) {
+        continue
+      }
+      if (extra) {
+        const wind = Math.exp(-age * 0.91)
+        p.vx += ((id ? -1.95 : 2.12) * wind + 0.5 * Math.sin(b) - p.vx) * dt * 3.2
+        if (!p.time) p.z += dt * (0.67 + 2.33 * wind)
+      } else p.vx += (0.097 + Math.sin(b) * 0.551 + gust * 0.685 - p.vx) * dt * 2.3
       if (!p.time) {
         p.x += dt * p.vx
         p.z += dt * (0.169 + Math.cos(b * 0.78) * 0.337)
@@ -111,6 +164,9 @@ export function petals(scene) {
           p.time = 0.001
         }
       } else if ((p.time += dt) > 1.6) {
+        if (extra) {
+          continue
+        }
         p.x = R(-10.525, 8.55)
         p.y = R(7.46, 10.369)
         p.z = R(-4.5, 3.441)
@@ -121,17 +177,33 @@ export function petals(scene) {
         }
         p.time = 0
       }
+      drawn++
       temp.position.set(p.x, p.y, p.z)
       temp.rotation.set(p.time ? -PI / 2 : b, Math.sin(b * 0.66) * 1.22 * (p.time ? 0 : 1), b * 0.56 + p.a)
       temp.scale.setScalar(p.r)
       temp.updateMatrix()
-      snow.setMatrixAt(i, temp.matrix)
+      snow.setMatrixAt(drawn - 1, temp.matrix)
       alpha.setX(
-        i,
-        p.opacity * Math.min(1, 1.6 - p.time) * Math.max(0.1, Math.min(1, (14.7 - Math.abs(p.x)) * 0.28)),
+        drawn - 1,
+        (extra ? Math.min(1, (duration - age) * 1.33, (age - p.delay) * 6) : 1) *
+          p.opacity *
+          Math.min(1, 1.6 - p.time) *
+          Math.max(0.1, Math.min(1, (14.7 - Math.abs(p.x)) * 0.28)),
       )
     }
+    snow.count = drawn
     alpha.needsUpdate = true
     snow.instanceMatrix.needsUpdate = true
+    return changed
+  }
+  return {
+    shake,
+    update,
+    set density(value) {
+      density = Math.round((value * heavy) / 100)
+    },
+    get state() {
+      return { ages: [...ages], density, count: snow.count }
+    },
   }
 }

@@ -149,7 +149,10 @@ export function stop(scene, flowers) {
     rod(bouquet, '#755039', [0, 0, 0], [x, y, z], 0.008)
     flowers(bouquet, x, y, z, 0.085)
   }
+  bench.removeFromParent()
+  batch(bench)
   batch(g)
+  g.add(bench)
   const s = group(scene, -2.916, 0, -0.62)
   pool(s, 0, 0.21, 0, 1.05, 0.713)
   cyl(s, ivory, 0, 1.65, 0, 0.066, 2.89)
@@ -197,5 +200,5 @@ export function stop(scene, flowers) {
   }
   light(s, -0.28, 2.793, 0.689, 0.85, 2.55, '#ffe1bd')
   batch(s)
-  return { artwork, frame, bench }
+  return { artwork, frame, bench, sign: s }
 }

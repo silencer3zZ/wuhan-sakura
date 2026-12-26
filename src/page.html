@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>花开的这一站 · 武汉樱花季</title>
+<link rel="icon" href="data:,"><meta name="theme-color" content="#17283f"><title>花开的这一站 · 武汉樱花季</title>
 <style>
 *{box-sizing:border-box}body{--ivory:#fff3e5;--pink:#ffd2df;--gold:#ecd1a2;--edge:4.4vw;background:#17283f;color:var(--ivory);margin:0;font-family:"STSong","Songti SC",SimSun,serif;overflow:hidden;user-select:none}
 canvas,#sky,main{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
@@ -99,8 +99,43 @@ body.ticket-open main{opacity:0}
 #ticket-key{position:fixed;left:50%;top:-100px;transform:translateX(-50%);background:#293549;color:#fff5e7;padding:0 19px}
 #ticket-key:focus-visible{top:10px}
 @media(max-width:500px){#ticket-hint{font-size:14px;letter-spacing:.08em;gap:8px}#ticket-close{right:16px}}
+body{-webkit-text-size-adjust:100%;-webkit-user-select:none;overscroll-behavior:none}
+button,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input[type=range],input::-webkit-slider-thumb{-webkit-appearance:none}
+#tools{position:absolute;display:flex;gap:10px;right:max(var(--edge),env(safe-area-inset-right));top:max(5.35vh,calc(env(safe-area-inset-top) + 9px));pointer-events:auto}
+#tools button,#density-panel,#tip{border:1px solid #fce5dd68;box-shadow:inset 0 1px 1px #fff2e91c,0 4px 15px #1a223119;border-radius:28px;background:#182944ad;color:#fff2e5;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#tools button{height:41px;font-size:14px;gap:8px;padding:0 17px;letter-spacing:.12em;flex:none}
+#tools button:hover,#tools button[aria-expanded=true]{background:#48516ce6}
+#tools svg{color:#ffd6dd;width:18px;height:18px}
+#density-panel{position:absolute;top:calc(100% + 10px);right:0;width:218px;background:#192d46e8;padding:14px 17px 7px;border-radius:19px}
+#density-panel label{display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:.12em}
+#density-panel output{font-size:13px}
+#density-panel .track{height:38px}
+#density-panel .track:after{content:"";position:absolute;top:50%;left:calc(10px + (100% - 20px)*var(--fraction));transform:translate(-50%,-50%);width:12px;height:12px;border:1px solid #fff0dc;background:#ffaec7;border-radius:50%;pointer-events:none}
+#tip{position:fixed;left:0;top:0;padding:9px 15px;font-size:13px;letter-spacing:.1em;pointer-events:none;opacity:0;transition:opacity .14s;white-space:nowrap}
+#tip.show{opacity:1}
+body.pure main,body.reading #tip,body.ticket-open #tip{opacity:0}
+body.pure main *{pointer-events:none!important}
+header{top:max(5.4vh,calc(env(safe-area-inset-top) + 10px))}
+@media(max-aspect-ratio:6/5){header,#tools{top:max(3.6vh,calc(env(safe-area-inset-top) + 8px))}section{top:max(12%,calc(env(safe-area-inset-top) + 58px))}footer{bottom:max(1.8vh,env(safe-area-inset-bottom))}#clock{bottom:max(6.4vh,calc(env(safe-area-inset-bottom) + 29px))}}
+@media(max-width:640px),(max-height:560px){
+#tools{gap:6px;right:max(3.5vw,calc(env(safe-area-inset-right) + 5px))}#tools button{font-size:13px;padding:0 10px;letter-spacing:.02em;gap:4px;height:36px}
+#tools svg{width:15px;height:15px}header{gap:8px}header .en{letter-spacing:.13em}header b{letter-spacing:.08em}
+}
+@media(max-width:379px){header .en{letter-spacing:.06em;font-size:7px}header b{font-size:12px}header svg{width:23px}header{gap:5px}#tools button{padding:0 7px;font-size:12px}#tools{gap:4px}.periods button{gap:3px}.periods button span{font-size:10px}.periods svg{width:13px}}
+@media(max-aspect-ratio:3/4){p{bottom:max(calc(7.4vh + 96px),calc(env(safe-area-inset-bottom) + 119px))}}
+@media(max-height:600px) and (min-aspect-ratio:6/5){body{--edge:max(3vw,calc(env(safe-area-inset-left) + 7px))}#tools,header{top:max(2.4vh,env(safe-area-inset-top))}#clock{bottom:max(2vh,env(safe-area-inset-bottom))}footer{bottom:max(3vh,env(safe-area-inset-bottom))}#tools button{height:32px}#clock button{font-size:12px;gap:4px}#clock button span{font-size:10px}#clock button svg{width:13px}}
+@media(max-height:480px) and (max-width:740px) and (min-aspect-ratio:6/5){footer{display:none}.sub{font-size:6px}p{font-size:9px}#clock button svg{display:none}}
+#preview{display:none;position:fixed;inset:0;z-index:10;background:#142238;color:#fff2ec;align-items:center;justify-content:center;flex-direction:column;letter-spacing:.15em;text-align:center}
+#preview img{width:min(100%,122vh);max-height:74vh;object-fit:contain}
+#preview strong{font-weight:normal;font-size:clamp(18px,5vw,30px)}#preview span{font-size:13px;line-height:1.8;margin:0 14px;color:#ffdae1}
+.unavailable #preview,.boot #preview{display:flex}
+.unavailable #preview .loading,.boot #preview .message{display:none}
+.unavailable main,.unavailable canvas{visibility:hidden}
+#preview button{flex:none;background:#ffe3e8;color:#293347;margin-top:12px;padding:0 22px}
+@media(max-height:520px){#preview img{max-height:56vh}}
 </style></head>
-<body>
+<body class="boot">
 <div id="sky"></div><canvas aria-label="武汉樱花季立体微缩景观，可拖动旋转，滚轮缩放"></canvas>
 <main>
 <header><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><defs><g id="petal"><path d="M-4.1-5.7 Q-13-16 -4-23 L0-19.7 4-23 Q13-16 4.1-5.7"/><path d="M0-2V-9"/><circle cy="-10" r="1"/></g></defs><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="2.3"/></svg>
@@ -121,6 +156,12 @@ body.ticket-open main{opacity:0}
 </div>
 <button id="open-book" type="button">翻阅樱花季候车杂志</button>
 <button type="button" id="ticket-key">领取樱花车票</button>
+<div id="tools">
+<button id="shower" aria-controls="density-panel" aria-expanded="false"><svg viewBox="-25 -25 50 50" aria-hidden="true" style="stroke-width:2.5"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/></svg>花雨</button>
+<button id="pure" aria-label="纯享，轻点画面或按 Esc 恢复"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="2.3"/></svg>纯享</button>
+<div id="density-panel" hidden><label for="density">花雨密度<output id="density-value" for="density">59%</output></label><div class="track"><input type="range" min="0" max="100" id="density" value="59" aria-label="花雨密度，零为关闭"></div></div>
+</div>
+<div id="tip" role="status"></div>
 </main>
 <div id="ticket" role="dialog" aria-modal="true" aria-hidden="true" aria-label="樱花车票">
 <button id="ticket-close" type="button" aria-label="关闭车票"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
@@ -139,5 +180,8 @@ body.ticket-open main{opacity:0}
 <button id="next" type="button">下一页<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
 <button id="leave" type="button">返回站台</button>
 </nav></div>
+<aside id="preview"><strong>花开的这一站</strong><img src="data:image/jpeg;base64,PREVIEW_IMAGE" alt="樱花树下的东湖赏樱巴士与候车亭"><span class="loading">正在打开武汉樱花季…</span><span class="message">当前为夜樱静态预览<br>请在支持 WebGL 2 的浏览器中体验互动</span><button class="message" onclick="location.reload()">重新加载</button></aside>
 <!--license-->
-<script>/*APP*/</script></body></html>
+<script>function previewOnly(){document.body.className="unavailable"}window.addEventListener("error",function(){if(document.body.classList.contains("boot"))previewOnly()});</script>
+<script>try{if(!window.WebGL2RenderingContext)previewOnly();else{/*APP*/
+}}catch(e){previewOnly();console.error(e)}</script></body></html>
