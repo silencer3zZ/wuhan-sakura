@@ -107,5 +107,6 @@ export const CONFIG = {
       },
     ],
   },
+  reading: { travel: 1.74, turn: 0.78, paperAspect: 0.64 },
   camera: { azimuth: -0.408, elevation: 0.327, fov: 30, duration: 3.35 },
 }

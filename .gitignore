@@ -3,3 +3,4 @@ node_modules/
 draft*
 *.zip
 .build.js
+.prints.worker

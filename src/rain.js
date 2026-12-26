@@ -67,6 +67,10 @@ export function petals(scene) {
     s.vertexShader =
       'attribute float opacityFactor; varying float opa;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nopa=opacityFactor;')
+    s.vertexShader = s.vertexShader.replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\nopa*=smoothstep(1.95,4.6,-mvPosition.z);',
+    )
     s.fragmentShader =
       'varying float opa;\n' +
       s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=opa;')

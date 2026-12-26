@@ -1,3 +1,4 @@
+import { magazine } from './magazine.js'
 import { T, CONFIG, C, V, PI } from './kit.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { base, stop } from './stop.js'
@@ -41,7 +42,7 @@ rim.position.set(6, 11, -12)
 const hemi = new T.HemisphereLight('#c0d9ff', '#977a9b', CONFIG.lights.sky)
 scene.add(key, rim, hemi)
 base(scene)
-stop(scene, floret)
+const shelter = stop(scene, floret)
 bus(scene, floret)
 const weights = trees(scene)
 const rain = petals(scene)
@@ -86,6 +87,15 @@ function layout() {
 layout()
 window.addEventListener('resize', layout)
 const clock = timeControl({ scene, key, rim, hemi, renderer, weights })
+const reading = magazine({
+  canvas,
+  camera,
+  controls,
+  renderer,
+  stop: shelter,
+  haltIntro: () => (starting = false),
+})
+window.addEventListener('resize', reading.resize)
 controls.addEventListener('start', () => (starting = false))
 let elapsed = 0,
   last = 0
@@ -98,22 +108,26 @@ function draw(t) {
     camera.position.copy(controls.target).addScaledVector(dir, distance * (1 + 0.193 * (1 - ease(k))))
     if (k === 1) starting = false
   }
-  controls.update()
+  if (reading.active) reading.animate(dt)
+  else controls.update()
   const focus = controls.getDistance()
   scene.fog.near = Math.max(distance, focus) * 0.97
   scene.fog.far = Math.max(distance, focus) + 49
   clock.update(dt)
   rain(elapsed, dt)
   renderer.info.reset()
-  finish.render(scene, focus, weights.z)
+  finish.render(scene, focus, weights.z, reading.opacity)
+  reading.render()
 }
 renderer.setAnimationLoop(draw)
 if (location.search.includes('review')) {
   window.studio = {
+    poster: reading.image,
     get stats() {
       return {
         ...renderer.info.render,
         time: clock.state,
+        reading: reading.state,
         elapsed,
         distance,
         radius: controls.getDistance(),

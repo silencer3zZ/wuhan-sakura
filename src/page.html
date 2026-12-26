@@ -51,6 +51,36 @@ input::-moz-range-track{background:transparent}
 @media(max-height:640px) and (max-aspect-ratio:3/4){p{right:6vw;bottom:calc(7vh + 80px);font-size:10px;line-height:1.3}header{top:2vh}}
 @media(prefers-reduced-motion:no-preference){header,header svg,header .en,.sub,h1,.caption,p,footer,footer span{transition:color .16s linear}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+/* Reading room */
+main{transition:opacity .32s ease}
+body.reading main{opacity:0;pointer-events:none}
+#open-book{position:fixed;left:50%;top:-100px;transform:translateX(-50%);background:#293549;color:#fff5e7;padding:0 19px;z-index:3}
+#open-book:focus-visible{top:10px}
+#reader{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;color:#fff1de}
+#reader.live{visibility:visible;pointer-events:auto;touch-action:none}
+#reader .mast{position:absolute;top:5.1vh;left:4.3vw;display:flex;align-items:center;gap:15px;text-shadow:0 2px 16px #18202e}
+.mast svg{width:36px;color:#ffced9}
+.mast h2{font-size:clamp(17px,1.26vw,23px);font-weight:400;letter-spacing:.19em;margin:0}
+.mast .en{margin-top:9px;font-size:10px;color:#efd1b6;letter-spacing:.27em}
+#reader nav{position:absolute;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;width:min(94vw,474px);border:1px solid #f5e3d84d;background:#1d2d42d9;backdrop-filter:blur(20px);box-shadow:0 9px 30px #0e19284d;border-radius:36px;padding:7px 9px}
+#reader button{flex:none;gap:10px;letter-spacing:.09em;border-radius:24px;padding:0 16px;height:41px;white-space:nowrap}
+#reader button:disabled{opacity:.33;cursor:default;background:transparent}
+#reader button:not(:disabled):hover{background:#ffffff18}
+#reader button#leave{background:#fad7df;color:#293347;padding-inline:20px}
+#reader #leave:hover{background:#ffebed}
+#count{letter-spacing:.15em;color:#f3d0aa;font-size:16px;text-align:center;min-width:49px}
+.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+@media(max-aspect-ratio: 6/5){
+ #reader .mast{left:50%;top:max(2vh,env(safe-area-inset-top));transform:translateX(-50%);white-space:nowrap;gap:10px}
+ .mast .en{display:none}.mast svg{width:23px}.mast h2{font-size:16px}
+}
+@media(max-width:500px),(max-height:540px){
+ #reader button,#reader button#leave{padding:0 9px;font-size:13px;gap:4px;letter-spacing:.015em;height:38px}
+ #reader button svg{width:14px}#reader nav{padding:5px;width:min(94vw,376px)}
+ #count{min-width:34px;font-size:14px;letter-spacing:.08em}
+}
+@media(min-aspect-ratio:6/5) and (max-width:1080px){#reader .mast{left:3vw;gap:7px}.mast h2{font-size:14px}.mast svg{width:23px}.mast .en{font-size:8px;letter-spacing:.16em}}
+@media(max-height:540px) and (min-aspect-ratio:6/5){#reader .mast{left:3vw}.mast h2{font-size:13px}.mast svg{width:20px}.mast .en{display:none}}
 </style></head>
 <body>
 <div id="sky"></div><canvas aria-label="武汉樱花季立体微缩景观，可拖动旋转，滚轮缩放"></canvas>
@@ -71,6 +101,18 @@ input::-moz-range-track{background:transparent}
 <svg viewBox="-25 -25 50 50" aria-hidden="true"><defs><path id="lobe" d="M0 0 Q-16-15 -4-23 L0-20 4-23 Q16-15 0 0"/></defs><use href="#lobe"/><use href="#lobe" transform="rotate(72)"/><use href="#lobe" transform="rotate(144)"/><use href="#lobe" transform="rotate(216)"/><use href="#lobe" transform="rotate(288)"/><circle r="5.5" fill="#e9ae60"/></svg></div>
 <output for="minutes" aria-live="off">22:00</output></div>
 </div>
+<button id="open-book" type="button">翻阅樱花季候车杂志</button>
 </main>
+<div id="reader" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reading-title">
+<div class="mast">
+<svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="2.3"/></svg>
+<div><h2 id="reading-title">樱花季 · 候车杂志</h2><div class="en">WUHAN / SAKURA JOURNAL</div></div></div>
+<div class="sr" id="verse" aria-live="polite"></div>
+<nav aria-label="翻阅海报">
+<button id="previous" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>上一页</button>
+<span class="en" id="count">1 / 4</span>
+<button id="next" type="button">下一页<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+<button id="leave" type="button">返回站台</button>
+</nav></div>
 <!--license-->
 <script>/*APP*/</script></body></html>

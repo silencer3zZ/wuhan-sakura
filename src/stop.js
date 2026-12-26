@@ -104,7 +104,7 @@ export function stop(scene, flowers) {
   const frame = group(g, -1.25, 1.61, -0.696)
   box(frame, gold, 0, 0, 0, 1.327, 2.019, 0.1, 0.041)
   box(frame, ivory, 0, 0, 0.047, 1.256, 1.927, 0.053, 0.02)
-  decal(frame, poster(), 0, 0, 0.077, 1.16, 1.81, 0.987)
+  const artwork = decal(frame, poster(), 0, 0, 0.077, 1.16, 1.81, 0.987)
   const bench = group(g, 0.654, 0, 0.07)
   for (let x of [-0.972, 0.972]) {
     for (let z of [-0.242, 0.242]) rod(bench, '#4f4250', [x, 0.214, z], [x, 0.685, z * 0.74], 0.05)
@@ -197,4 +197,5 @@ export function stop(scene, flowers) {
   }
   light(s, -0.28, 2.793, 0.689, 0.85, 2.55, '#ffe1bd')
   batch(s)
+  return { artwork, frame, bench }
 }

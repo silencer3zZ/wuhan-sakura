@@ -1,17 +1,28 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync as read, existsSync } from 'node:fs'
-import { writeFileSync } from 'node:fs'
+import { readFileSync as read, existsSync, writeFileSync } from 'node:fs'
 const exe = 'D:/tree-build-tools/package/esbuild.exe'
-const args = ['src/main.js', '--bundle', '--minify', '--outfile=.build.js', '--legal-comments=inline']
-if (existsSync(exe)) execFileSync(exe, args)
-else
-  (await import('esbuild')).buildSync({
-    entryPoints: ['src/main.js'],
-    bundle: true,
-    minify: true,
-    outfile: '.build.js',
-    legalComments: 'inline',
-  })
+async function bundle(source, out) {
+  const args = [
+    source,
+    '--bundle',
+    '--minify',
+    '--outfile=' + out,
+    '--loader:.worker=text',
+    '--legal-comments=inline',
+  ]
+  if (existsSync(exe)) execFileSync(exe, args)
+  else
+    (await import('esbuild')).buildSync({
+      entryPoints: [source],
+      bundle: true,
+      minify: true,
+      outfile: out,
+      loader: { '.worker': 'text' },
+      legalComments: 'inline',
+    })
+}
+await bundle('src/print-worker.js', '.prints.worker')
+await bundle('src/main.js', '.build.js')
 writeFileSync(
   'index.html',
   read('src/page.html', 'utf8')

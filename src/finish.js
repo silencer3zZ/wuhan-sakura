@@ -25,6 +25,7 @@ export function finishing(renderer, camera) {
     size: { value: new T.Vector2() },
     focus: { value: 0 },
     night: { value: 1 },
+    reading: { value: 0 },
   }
   const shader = new T.ShaderMaterial({
     depthTest: false,
@@ -37,7 +38,7 @@ export function finishing(renderer, camera) {
     fragmentShader: `
  uniform sampler2D colorBuffer,depthBuffer;
  uniform vec2 size;
- uniform float focus,night;
+ uniform float focus,night,reading;
  varying vec2 coord;
  float depth(vec2 uv){return 38.4/(480.-texture2D(depthBuffer,uv).x*479.92);}
  float jitter(vec2 p){return fract(52.982*.999*fract(dot(p,vec2(.06711,.005838))));}
@@ -69,6 +70,10 @@ export function finishing(renderer, camera) {
  vec3 roll=max(rgb-.675,0.);
  rgb=min(rgb,vec3(.675))+.325*(1.-exp(-roll/.325));
  gl_FragColor=vec4(rgb,sample0.a);
+ if(reading>0.){
+ vec4 soft=textureLod(colorBuffer,coord,clamp(log2(size.y*.009),1.,4.));
+ gl_FragColor=mix(gl_FragColor,vec4(min(soft.rgb,vec3(1.)),soft.a),reading*.98);
+ }
  #include <colorspace_fragment>
  if(d>470.)gl_FragColor.rgb*=smoothstep(.0,.07,max(rgb.r,max(rgb.g,rgb.b)))*.79+.21;
  // Suppress light fringes introduced by encoding premultiplied edges over the pale sky.
@@ -82,7 +87,8 @@ export function finishing(renderer, camera) {
       renderer.getDrawingBufferSize(uniforms.size.value)
       beauty.setSize(uniforms.size.value.x, uniforms.size.value.y)
     },
-    render(scene, focus, night) {
+    render(scene, focus, night, reading) {
+      uniforms.reading.value = reading
       uniforms.night.value = night
       uniforms.focus.value = focus
       renderer.setRenderTarget(beauty)

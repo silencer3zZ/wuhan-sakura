@@ -10,8 +10,10 @@ try {
     if (m.type() === 'error') errors.push(m.text())
   })
   page.on('request', (r) => {
-    if (!r.url().startsWith('file:')) errors.push(r.url())
+    if (!r.url().startsWith('file:') && !r.url().startsWith('blob:null/')) errors.push(r.url())
   })
+  // The procedural poster worker is an in-memory Blob inside the standalone file.
+  await page.context().setOffline(true)
   await page.goto(pathToFileURL('index.html').href + '?review')
   const get = () => page.evaluate(() => studio.stats)
   const start = await get()
